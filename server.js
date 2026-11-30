@@ -1,7 +1,9 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const initSocket = require('./socket');
 const { apiLimiter, authLimiter, chatLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -18,5 +20,8 @@ app.use('/api/chat', chatLimiter, require('./routes/chat'));
 app.use(notFound);
 app.use(errorHandler);
 
+const server = http.createServer(app);
+initSocket(server);
+
 const PORT = process.env.PORT || 5000;
-connectDB().then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)));
+connectDB().then(() => server.listen(PORT, () => console.log(`Server running on port ${PORT}`)));
