@@ -1,4 +1,7 @@
 const OpenAI = require('openai');
+const NodeCache = require('node-cache');
+
+const cache = new NodeCache({ stdTTL: 600, maxKeys: 500 }); // 10 minutes
 
 const client = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 30000, maxRetries: 1 })
@@ -12,9 +15,16 @@ const PROMPTS = {
 
 async function generateReply(history, category = 'casual', botName = 'Assistant') {
   const start = Date.now();
+  const last = history[history.length - 1]?.content || '';
+
+  // Only cache the first message of a conversation (no context dependence)
+  const cacheKey = history.length === 1 ? `${category}|${botName}|${last.trim().toLowerCase()}` : null;
+  if (cacheKey) {
+    const hit = cache.get(cacheKey);
+    if (hit) return { content: hit, latencyMs: Date.now() - start, cached: true };
+  }
 
   if (!client) {
-    const last = history[history.length - 1]?.content || '';
     return {
       content: `[Demo mode: add OPENAI_API_KEY to backend/.env for real answers] You said: "${last}"`,
       latencyMs: Date.now() - start,
@@ -32,7 +42,9 @@ async function generateReply(history, category = 'casual', botName = 'Assistant'
     temperature: 0.7,
   });
 
-  return { content: res.choices[0].message.content, latencyMs: Date.now() - start };
+  const content = res.choices[0].message.content;
+  if (cacheKey) cache.set(cacheKey, content);
+  return { content, latencyMs: Date.now() - start };
 }
 
 module.exports = { generateReply };

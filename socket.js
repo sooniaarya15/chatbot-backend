@@ -2,9 +2,10 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const User = require('./models/User');
 const { addUserMessage, addAssistantReply } = require('./services/chatService');
+const { origins } = require('./config/cors');
 
 module.exports = function initSocket(server) {
-  const io = new Server(server, { cors: { origin: process.env.CLIENT_URL } });
+    const io = new Server(server, { cors: { origin: origins } });
 
   io.use(async (socket, next) => {
     try {

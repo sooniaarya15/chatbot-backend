@@ -2,13 +2,17 @@ require('dotenv').config();
 const http = require('http');
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const connectDB = require('./config/db');
 const initSocket = require('./socket');
+const { corsOptions } = require('./config/cors');
 const { apiLimiter, authLimiter, chatLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.set('trust proxy', 1); // needed behind Render/Railway proxies for correct rate limiting
+app.use(helmet());
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
