@@ -16,6 +16,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api', apiLimiter);
 app.use('/api/auth', authLimiter, require('./routes/auth'));
 app.use('/api/chat', chatLimiter, require('./routes/chat'));
+app.use('/api/user', require('./routes/user'));
 
 app.use(notFound);
 app.use(errorHandler);
