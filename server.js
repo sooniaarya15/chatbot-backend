@@ -21,6 +21,7 @@ app.use('/api', apiLimiter);
 app.use('/api/auth', authLimiter, require('./routes/auth'));
 app.use('/api/chat', chatLimiter, require('./routes/chat'));
 app.use('/api/user', require('./routes/user'));
+app.use('/api/admin', require('./routes/admin'));
 
 app.use(notFound);
 app.use(errorHandler);
