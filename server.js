@@ -8,10 +8,12 @@ const initSocket = require('./socket');
 const { corsOptions } = require('./config/cors');
 const { apiLimiter, authLimiter, chatLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const compression = require('compression');
 
 const app = express();
 app.set('trust proxy', 1); // needed behind Render/Railway proxies for correct rate limiting
 app.use(helmet());
+app.use(compression());
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
 
