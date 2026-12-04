@@ -13,11 +13,23 @@ const validate = (rules) => [
   },
 ];
 
+const emailRule = body('email')
+  .trim()
+  .toLowerCase()
+  .isEmail()
+  .withMessage('A valid email is required')
+  .bail()
+  .matches(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/)
+  .withMessage('A valid email is required (e.g. name@example.com)');
+
 router.post(
   '/signup',
   validate([
-    body('name').trim().isLength({ min: 2, max: 50 }).withMessage('Name must be 2-50 characters'),
-    body('email').trim().toLowerCase().isEmail().withMessage('A valid email is required'),
+    body('name')
+      .trim()
+      .matches(/^[\p{L}][\p{L} .'-]{1,49}$/u)
+      .withMessage('Name can contain only letters and spaces (2-50 characters, no numbers)'),
+    emailRule,
     body('password').isLength({ min: 6, max: 100 }).withMessage('Password must be at least 6 characters'),
   ]),
   asyncHandler(signup)
@@ -25,10 +37,7 @@ router.post(
 
 router.post(
   '/login',
-  validate([
-    body('email').trim().toLowerCase().isEmail().withMessage('A valid email is required'),
-    body('password').notEmpty().withMessage('Password is required'),
-  ]),
+  validate([emailRule, body('password').notEmpty().withMessage('Password is required')]),
   asyncHandler(login)
 );
 
