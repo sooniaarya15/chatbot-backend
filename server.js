@@ -17,7 +17,14 @@ app.use(compression());
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (req, res) =>
+  res.json({
+    status: 'ok',
+    aiConfigured: !!process.env.OPENAI_API_KEY,
+    aiBaseUrl: process.env.AI_BASE_URL || 'default (OpenAI)',
+    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  })
+);
 
 app.use('/api', apiLimiter);
 app.use('/api/auth', authLimiter, require('./routes/auth'));
