@@ -3,16 +3,20 @@ const NodeCache = require('node-cache');
 
 const cache = new NodeCache({ stdTTL: 600, maxKeys: 500 }); // 10 minutes
 
-// Works with OpenAI, Groq, or any OpenAI-compatible provider.
-// For Groq set AI_BASE_URL=https://api.groq.com/openai/v1
-const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-      baseURL: process.env.AI_BASE_URL || undefined,
-      timeout: 30000,
-      maxRetries: 1,
-    })
-  : null;
+const apiKey = (process.env.OPENAI_API_KEY || '').trim();
+const isGroqKey = apiKey.startsWith('gsk_');
+
+// Groq keys always go to Groq; otherwise use AI_BASE_URL if set, else OpenAI default
+const baseURL = isGroqKey
+  ? 'https://api.groq.com/openai/v1'
+  : (process.env.AI_BASE_URL || '').trim() || undefined;
+
+const MODEL =
+  (process.env.OPENAI_MODEL || '').trim() || (isGroqKey ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini');
+
+console.log(`AI config: provider=${isGroqKey ? 'groq' : 'openai'} baseURL=${baseURL || 'default'} model=${MODEL} keySet=${!!apiKey}`);
+
+const client = apiKey ? new OpenAI({ apiKey, baseURL, timeout: 30000, maxRetries: 1 }) : null;
 
 const PROMPTS = {
   casual: 'You are a friendly, relaxed assistant. Keep answers conversational and concise.',
@@ -44,7 +48,7 @@ async function generateReply(history, category = 'casual', botName = 'Assistant'
   ];
 
   const res = await client.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    model: MODEL,
     messages,
     temperature: 0.7,
   });
