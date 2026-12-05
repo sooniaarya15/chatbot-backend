@@ -3,8 +3,15 @@ const NodeCache = require('node-cache');
 
 const cache = new NodeCache({ stdTTL: 600, maxKeys: 500 }); // 10 minutes
 
+// Works with OpenAI, Groq, or any OpenAI-compatible provider.
+// For Groq set AI_BASE_URL=https://api.groq.com/openai/v1
 const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 30000, maxRetries: 1 })
+  ? new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+      baseURL: process.env.AI_BASE_URL || undefined,
+      timeout: 30000,
+      maxRetries: 1,
+    })
   : null;
 
 const PROMPTS = {
